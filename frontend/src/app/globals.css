@@ -2,23 +2,26 @@
 
 @theme inline {
   /* Color Palette - Professional SaaS Design */
-  --color-primary: #4f46e5; /* Indigo */
+  --color-primary: #4f46e5;
+  /* Indigo */
   --color-primary-dark: #4338ca;
-  --color-accent: #a78bfa; /* Soft Purple */
-  --color-dark-bg: #0B0F19; /* Dark sections */
+  --color-accent: #a78bfa;
+  /* Soft Purple */
+  --color-dark-bg: #0B0F19;
+  /* Dark sections */
   --color-light-bg: #ffffff;
-  
+
   /* Semantic Colors */
   --color-background: #ffffff;
   --color-foreground: #1f2937;
   --color-muted: #6b7280;
   --color-border: #e5e7eb;
-  
+
   /* Success/Warning/Error */
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
-  
+
   /* Risk Levels */
   --color-risk-low: #10b981;
   --color-risk-medium: #f59e0b;
@@ -29,6 +32,10 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
