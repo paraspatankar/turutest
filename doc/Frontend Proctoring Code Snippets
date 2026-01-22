@@ -1,0 +1,1492 @@
+0️⃣ Where this code lives (important)
+
+Runs only on Student Exam Screen
+
+Inside a useEffect
+
+Browser APIs + lightweight CV (MediaPipe / face-api.js)
+
+1️⃣ Exam Start Hook (bootstrap proctoring)
+useEffect(() => {
+  enterFullscreen();
+  startHeartbeat();
+  setupTabDetection();
+  setupCameraChecks();
+}, []);
+
+2️⃣ Fullscreen Enforcement
+function enterFullscreen() {
+  const elem = document.documentElement;
+  if (elem.requestFullscreen) {
+    elem.requestFullscreen();
+  }
+}
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) {
+    logEvent("EXIT_FULLSCREEN");
+  }
+});
+
+3️⃣ Tab Switch / Window Blur Detection
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    logEvent("TAB_SWITCH");
+    showWarning("Do not switch tabs");
+  }
+});
+
+window.addEventListener("blur", () => {
+  logEvent("WINDOW_BLUR");
+});
+
+4️⃣ Webcam Setup (Basic)
+async function initCamera(videoRef) {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: false
+  });
+  videoRef.current.srcObject = stream;
+}
+catch {
+  alert("Webcam access required");
+  redirectToRules();
+}
+
+5️⃣ Face Detection Loop (Simplified)
+
+Using MediaPipe / face-api.js style logic:
+
+setInterval(async () => {
+  const faces = await detectFaces(videoRef.current);
+
+  if (faces.length === 0) {
+    logEvent("NO_FACE");
+  }
+
+  if (faces.length > 1) {
+    logEvent("MULTIPLE_FACES");
+  }
+}, 2000);
+
+
+7️⃣ Heartbeat (Student is alive)
+setInterval(() => {
+  fetch("/api/v1/proctoring/heartbeat", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      attemptId,
+      faceDetected: lastFaceDetected
+    })
+  });
+}, 5000);
+
+6️⃣ Camera Off Detection
+setInterval(() => {
+  const tracks = videoRef.current?.srcObject?.getVideoTracks();
+  if (!tracks || !tracks[0]?.enabled) {
+    logEvent("CAMERA_OFF");
+  }
+}, 3000);
+
+8️⃣ Central Event Logger (VERY IMPORTANT)
+
+All proctoring signals go through one function.
+function logEvent(type, metadata = {}) {
+  fetch("/api/v1/proctoring/event", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      attemptId,
+      type,
+      timestamp: Date.now(),
+      metadata
+    })
+  });
+}
+
+
+You said:
+Ok now i want to make a design doc to give it to my my vibe coder ie antigravity, how to make that, i on dribble rn, i can use other websites too
+ChatGPT said:
+Alright Paras, zoom out for a second 🧭
+Right now you are browsing vibes, but what Antigravity (your vibe-coder) needs is a clear, structured Design Doc that converts vibes → screens → behavior → build steps.
+
+Think of this doc as a bridge between Dribbble eye-candy and actual shipped UI.
+
+Below is a practical, no-BS way to do it.
+
+1️⃣ What you are actually making (lock this first)
+Before opening Dribbble again, write this on top of your doc:
+
+Product: Smart MCQ Exam Platform with AI Proctoring
+Users:
+• Teacher (creates MCQ exams, views results)
+• Student (attempts MCQ exam under monitoring)
+Goal: Conduct secure MCQ exams and flag cheating behavior in real time.
+
+If this is not written, Dribbble will hypnotize you 🌀
+
+2️⃣ Structure of the Design Doc (this is the GOLD)
+Use this exact structure. Don’t freestyle.
+
+🔹 1. Product Overview (½ page max)
+What problem it solves
+
+Who uses it
+
+What success looks like
+
+Example:
+
+Teachers can conduct MCQ exams online while monitoring students via webcam and tab-switch detection. Students get a clean, distraction-free exam UI.
+
+🔹 2. User Roles & Journeys (very important)
+Write flows, not features.
+
+Teacher Journey
+
+Login
+
+Create MCQ test
+
+Share exam link
+
+View results + risk score
+
+Student Journey
+
+Open exam link
+
+Webcam permission + rules screen
+
+MCQ exam screen
+
+Submit exam → confirmation
+
+This tells Antigravity what screens exist.
+
+🔹 3. Screen List (your core deliverable)
+Create a table like this:
+
+Screen	User	Purpose
+Login	Teacher/Student	Auth
+Dashboard	Teacher	Exams overview
+Create Exam	Teacher	Add MCQs
+Exam Rules	Student	Webcam + instructions
+Exam Screen	Student	MCQs + timer
+Result Screen	Teacher	Marks + flags
+Now you know what to search on Dribbble.
+
+3️⃣ How to use Dribbble correctly (not randomly)
+❌ Wrong way
+“Exam app UI”
+
+“Dashboard cool”
+
+Infinite scrolling
+
+✅ Right way
+Search per screen, one by one:
+
+education dashboard ui
+
+online exam interface
+
+mcq test ui
+
+webcam permission modal
+
+analytics dashboard ui
+
+Save 1–2 shots per screen only.
+
+4️⃣ Other websites you SHOULD use (Dribbble alone is not enough)
+
+https://cdn.dribbble.com/userupload/17362416/file/original-d98828c390b0c1897732ae1b001e914d.png?format=webp&resize=400x300&vertical=center
+
+https://mir-s3-cdn-cf.behance.net/project_modules/fs/03f7f0123262833.60eb0e7fab01b.jpg
+
+https://bytescale.mobbin.com/FW25bBB/image/mobbin.com/prod/file.webp?enc=1.BQnbdJK6.GeGgwZDVcmbaUgyR.Yhbzqjk2NqRY0BWgkIB4NANxsHbKaiYBaduOL5zB9oAI1fiSYHCvb4IAOdGmWYKn7D1BD_YAct_AtfvHHjFJonLWSBPIxUi0hekXrYK69oUgFvlReNQlsLI7BD0czFdlt4CJOWlop22_65B2JuGG_ja7vh32k6xWbddNhcSj_VqiFFXqVyAvTLrRxWPT4DgQH_LiVbJAGP2Ks-A3dREHuNxW_NjROUomF9QOz8LgzNQ1uLrqv7xeXTEEjBMfsute-IunM1veZYwuYNmcsltZrV0mT8aJ9LO__NILZKbejAeUuH-x8ipgNovSek4Qt874q7lrllFLEEKbG7Y2fuUuGDW9-rY9564q04h7doG5XtIY71c
+5
+Where each site helps:
+Dribbble
+Visual style, colors, layouts
+
+Behance
+Full case studies (better UX logic)
+
+Mobbin
+Real product flows (gold for UX)
+
+Refero
+Clean SaaS dashboards
+
+Awwwards
+Micro-interactions and polish
+
+5️⃣ Turn inspiration into instructions (MOST IMPORTANT)
+Antigravity does not want links.
+It wants decisions.
+
+For every screen, write like this 👇
+
+Example: Exam Screen
+Layout
+
+Fullscreen
+
+Left: MCQ question
+
+Right: webcam preview (small)
+
+Top: timer
+
+Behavior
+
+Disable right-click
+
+Detect tab switch
+
+Auto-submit on time end
+
+Visual Style
+
+Calm colors (blue/gray)
+
+Large readable text
+
+No unnecessary animation
+
+This is design translated into code-ready language.
+
+6️⃣ Add a “Non-Goals” section (saves time)
+This is senior-PM energy 🧠
+
+Example:
+
+❌ No subjective questions
+
+❌ No mobile app (web only)
+
+❌ No face recognition, only detection
+
+This prevents overengineering.
+
+7️⃣ Final format to give Antigravity
+Use Notion / Google Doc / Markdown.
+
+Suggested headings:
+1. Product Overview
+2. User Roles & Journeys
+3. Screen List
+4. Screen-wise Design Specs
+5. Visual Style Guidelines
+6. Non-Goals
+7. Open Questions (optional)
+8️⃣ Reality check (important)
+If your doc answers:
+
+What screens exist?
+
+What happens on each screen?
+
+What should it roughly look like?
+
+What NOT to build?
+
+Then your vibe coder will cook 🔥
+
+If you want, next step I can:
+
+Draft a ready-to-paste Design Doc
+
+Or help you convert saved Dribbble shots into written specs
+
+Just say which one 🎯
+
+You said:
+Uploaded image
+Uploaded image
+can you check this web design out and make me a design doc based on it
+https://mobbin.com/sites/amplemarket-40514184-d6e8-4d9c-898c-5ee5a56948d3?utm_source=copy_link&utm_medium=link&utm_campaign=site_sharing
+https://mobbin.com/sites/sections/1680fa78-c44b-4306-a7d3-d29c8c595c28?utm_source=copy_link&utm_medium=link&utm_campaign=section_sharing
+ChatGPT said:
+Perfect, Paras. I’ve studied the Amplemarket design you shared and I’ll do exactly what you asked:
+convert that visual language into a clean, build-ready Design Doc you can hand directly to Antigravity.
+
+No fluff, no Dribbble talk. This is a Design-to-Code bridge.
+
+🎨 DESIGN DOC
+Smart MCQ Exam Platform (Inspired by Amplemarket)
+1. Design Reference Summary (What we’re borrowing)
+Source inspiration: Amplemarket landing + sections (via Mobbin)
+
+We are not copying content. We are borrowing:
+
+Clean SaaS landing hierarchy
+
+Light → dark section transitions
+
+Strong hero with product preview
+
+Modular feature blocks
+
+Social proof + metrics cards
+
+Minimal, confident CTAs
+
+Think: serious product, not flashy startup.
+
+2. Overall Design Philosophy
+Tone
+
+Professional
+
+Trust-focused
+
+Calm and distraction-free
+
+Audience mindset
+
+Teachers want control & clarity
+
+Students want simplicity & fairness
+
+Design principle
+
+“Nothing on screen that doesn’t help the exam.”
+
+3. Page Structure (Landing Page)
+3.1 Header / Navigation
+Inspired by: Amplemarket top nav
+
+Elements
+
+Logo (left)
+
+Nav links: Features | How it Works | Security | Login
+
+Primary CTA (right): “Create Exam”
+
+Behavior
+
+Sticky on scroll
+
+Transparent initially → solid on scroll
+
+3.2 Hero Section (Most Important)
+Layout
+
+Left: Headline + subtext + CTAs
+
+Right: Product preview image (Exam UI mock)
+
+Headline example
+
+“Secure Online Exams. Built for Focus.”
+
+Subtext
+
+One line explaining MCQ exams + AI monitoring
+
+CTAs
+
+Primary: “Create Exam”
+
+Secondary: “View Demo”
+
+Visual style
+
+White background
+
+Soft gradient accent (purple/blue)
+
+Subtle illustration arrows (like Amplemarket doodles)
+
+3.3 Product Preview Section
+Inspired by
+
+Amplemarket dashboard preview stack
+
+Content
+
+Screenshot of:
+
+Exam screen
+
+Webcam preview
+
+Timer + MCQs
+
+Purpose
+
+Immediate trust
+
+“This is real software”
+
+4. Feature Sections (Modular Blocks)
+4.1 Light Section – Core Features
+3-column grid
+
+Cards
+
+MCQ Exam Builder
+
+Auto Grading
+
+Exam Timer & Rules
+
+Style
+
+White background
+
+Soft shadow cards
+
+Simple line icons
+
+4.2 Dark Section – AI Proctoring (High Impact)
+Inspired by
+
+Amplemarket dark transition section
+
+Background
+
+Near-black / deep navy
+
+Content
+
+Title: “AI-Powered Exam Monitoring”
+
+Feature pills:
+
+Tab switching detection
+
+Multiple face detection
+
+Webcam presence check
+
+Design
+
+Floating UI elements
+
+Highlight tags (rounded pills)
+
+5. “How It Works” Section
+Step-based layout (horizontal)
+
+Teacher creates MCQ exam
+
+Student joins with webcam enabled
+
+AI monitors + auto-grades
+
+Teacher sees results & risk score
+
+Visual
+
+Icons + short text
+
+No screenshots here
+
+6. Metrics / Trust Section
+Inspired by
+
+Amplemarket stat cards
+
+Cards
+
+“Auto-graded in seconds”
+
+“Suspicious behavior flagged”
+
+“Zero manual checking”
+
+Style
+
+Soft colored cards
+
+Big numbers, small explanation
+
+7. Testimonials / Authority Block
+Design
+
+Dark background
+
+2–3 quote cards
+
+Purpose
+
+Credibility
+
+Academic seriousness
+
+8. Final CTA Section
+Inspired by
+
+“START YOUR SUPER SALES JOURNEY” block
+
+Background
+
+Bold gradient or solid dark color
+
+Text
+
+“Start conducting secure exams today”
+
+CTA
+
+“Create Your First Exam”
+
+9. Footer
+Columns
+
+Product
+
+Security
+
+Resources
+
+Contact
+
+Minimal
+
+No clutter
+
+Legal links small
+
+10. Internal App Design (Post-Login)
+10.1 Teacher Dashboard
+Layout
+
+Sidebar (left)
+
+Main content (right)
+
+Sections
+
+Exams list
+
+Create Exam button
+
+Recent results
+
+Style
+
+White background
+
+Calm spacing
+
+No gradients
+
+10.2 Create Exam Screen
+MCQ form (question + options)
+
+Add / remove questions
+
+Save as draft
+
+10.3 Student Exam Screen
+Rules
+
+Fullscreen
+
+No extra UI
+
+Layout
+
+Top: Timer
+
+Center: Question + options
+
+Right: Webcam preview (small)
+
+Behavior
+
+Disable copy/paste
+
+Detect tab switch
+
+Auto-submit on timeout
+
+11. Color & Typography (High-level)
+Colors
+
+Primary: Blue / Indigo
+
+Accent: Soft purple
+
+Dark sections: #0B0F19-ish
+
+Success / warning colors muted
+
+Typography
+
+Sans-serif (Inter / similar)
+
+Large headings
+
+Comfortable reading size for questions
+
+12. Non-Goals (Very Important)
+❌ No subjective answers
+
+❌ No mobile-first design (desktop priority)
+
+❌ No face recognition or identity verification
+
+❌ No animations during exam
+
+13. Hand-off Note for Antigravity
+Build this like a serious SaaS landing + a distraction-free exam product.
+Visual polish matters, but clarity > aesthetics.
+
+What I can do next (your call)
+1️⃣ Convert this into a Notion / Markdown file
+2️⃣ Create screen-by-screen wireframe descriptions
+3️⃣ Write a prompt specifically for Antigravity
+4️⃣ Map this directly to Next.js + Tailwind components
+
+Just tell me the next move 🚀
+
+You said:
+2️⃣ Create screen-by-screen wireframe descriptions
+3️⃣ Write a prompt specifically for Antigravity
+4️⃣ Map this directly to Next.js + Tailwind components
+ChatGPT said:
+Alright Paras, helmet on 🪖
+We’re going full execution mode now. Below are all three deliverables, cleanly separated so you can directly copy–paste into Antigravity or your repo docs.
+
+No vibes, only build signals.
+
+2️⃣ Screen-by-Screen Wireframe Descriptions
+(Textual wireframes Antigravity can convert into UI)
+
+SCREEN 1: Landing Page (Public)
+1. Header / Navbar
+Layout
+
+Horizontal bar
+
+Left: Logo
+
+Center: Features | How it Works | Security
+
+Right: Login | Primary CTA button
+
+Behavior
+
+Sticky on scroll
+
+Transparent initially, solid on scroll
+
+2. Hero Section
+Layout
+
+2-column grid
+
+Left:
+
+Large headline
+
+One-line description
+
+Two buttons (Primary + Secondary)
+
+Right:
+
+Product preview image (exam UI mock)
+
+Notes
+
+Keep plenty of white space
+
+No animations beyond subtle hover
+
+3. Product Preview Section
+Layout
+
+Centered stacked screenshots
+
+Slight overlap for depth
+
+Purpose
+
+Show “this is a real product”
+
+No interaction here
+
+4. Features Section (Light)
+Layout
+
+3-column grid
+
+Each card:
+
+Icon
+
+Feature title
+
+Short description
+
+5. AI Proctoring Section (Dark)
+Layout
+
+Full-width dark background
+
+Left: Heading + description
+
+Right: Floating feature pills
+
+Feature pills
+
+Tab switch detection
+
+Multiple faces detected
+
+Webcam presence check
+
+6. How It Works
+Layout
+
+Horizontal steps (4)
+
+Icon + title + 1 line each
+
+7. Metrics / Trust Section
+Layout
+
+Grid of stat cards
+
+Big number + small label
+
+8. Final CTA
+Layout
+
+Centered text
+
+One bold CTA button
+
+9. Footer
+Layout
+
+3–4 columns
+
+Minimal links
+
+Legal at bottom
+
+SCREEN 2: Login / Auth
+Layout
+
+Centered card
+
+Email
+
+Password
+
+Login button
+
+Behavior
+
+Simple validation
+
+No social login
+
+SCREEN 3: Teacher Dashboard
+Layout
+
+Left: Sidebar
+
+Right: Main content
+
+Sidebar
+
+Dashboard
+
+Exams
+
+Results
+
+Logout
+
+Main Content
+
+Top: “Create Exam” button
+
+Below: Table of exams
+
+Exam name
+
+Status
+
+Actions (View / Results)
+
+SCREEN 4: Create Exam
+Layout
+
+Vertical form
+
+Sections
+
+Exam title
+
+Instructions
+
+MCQ builder:
+
+Question input
+
+4 options
+
+Correct answer selector
+
+Add question button
+
+Save exam button
+
+SCREEN 5: Exam Rules (Student)
+Layout
+
+Centered card
+
+Bullet rules
+
+Rules
+
+Webcam required
+
+No tab switching
+
+Exam auto-submits
+
+CTA
+
+“Start Exam”
+
+SCREEN 6: Student Exam Screen (Most Critical)
+Layout
+
+Fullscreen
+
+Top bar:
+
+Timer (right)
+
+Main area:
+
+Question text
+
+Options (radio buttons)
+
+Right side:
+
+Small webcam preview box
+
+Behavior
+
+Disable right-click
+
+Detect tab switch
+
+Track face presence
+
+Auto-submit on timeout
+
+SCREEN 7: Submission Confirmation
+Layout
+
+Centered success message
+
+“Exam submitted successfully”
+
+SCREEN 8: Results / Proctoring Report (Teacher)
+Layout
+
+Exam summary at top
+
+Table of students:
+
+Name
+
+Score
+
+Risk level
+
+Flags
+
+3️⃣ Prompt for Antigravity (Copy-Paste This)
+You are building a web-based Smart MCQ Exam Platform UI.
+
+Design goals:
+- Professional SaaS look
+- Calm, distraction-free exam experience
+- Desktop-first
+
+Tech constraints:
+- Next.js App Router
+- TailwindCSS
+- Component-based architecture
+
+Pages to build:
+1. Public landing page (hero, features, CTA)
+2. Auth pages (login only)
+3. Teacher dashboard with sidebar
+4. Create exam form with MCQ builder
+5. Student exam flow (rules → exam → submit)
+6. Results dashboard with risk indicators
+
+Design references:
+- Clean SaaS layouts
+- Light sections mixed with dark highlight sections
+- Minimal animations
+- Strong spacing and typography
+
+Non-goals:
+- No mobile-first UI
+- No subjective answers
+- No complex animations during exams
+
+Focus on:
+- Clear layouts
+- Reusable components
+- Readable exam UI
+4️⃣ Mapping to Next.js + Tailwind (Component Blueprint)
+App Router Structure
+app/
+ ├─ page.tsx                // Landing
+ ├─ login/
+ │   └─ page.tsx
+ ├─ dashboard/
+ │   ├─ page.tsx            // Teacher dashboard
+ │   ├─ create-exam/
+ │   │   └─ page.tsx
+ │   └─ results/
+ │       └─ page.tsx
+ ├─ exam/
+ │   ├─ rules/
+ │   │   └─ page.tsx
+ │   └─ [examId]/
+ │       └─ page.tsx
+Core Components
+Layout
+<Navbar />
+
+<Footer />
+
+<Sidebar />
+
+Landing Components
+<Hero />
+
+<ProductPreview />
+
+<FeaturesGrid />
+
+<DarkFeatureSection />
+
+<HowItWorks />
+
+<CTASection />
+
+Dashboard Components
+<ExamTable />
+
+<CreateExamForm />
+
+<MCQQuestionBlock />
+
+Exam Components
+<ExamTimer />
+
+<QuestionCard />
+
+<OptionsList />
+
+<WebcamPreview />
+
+Tailwind Guidelines
+Use max-w-7xl containers
+
+Large padding (py-24, px-6)
+
+Avoid overuse of colors
+
+Dark sections: custom bg classes
+
+Buttons: rounded-lg, solid colors
+
+Final Reality Check
+You now have:
+
+✅ Wireframes (textual, precise)
+
+✅ A clean Antigravity prompt
+
+✅ A direct Next.js + Tailwind mapping
+
+This is senior-level product execution, Paras.
+Next logical step after this is either:
+
+API contract doc
+
+Proctoring logic flow
+
+Or straight to implementation
+
+Say the word and we move 🚀
+
+You said:
+API contract doc
+
+Proctoring logic flow
+ChatGPT said:
+Locked in. Now we’re entering backend + system-brain territory 🧠
+I’ll give you two clean, production-grade docs that you can hand to Antigravity or use yourself while coding.
+
+No theory. This is what talks to what, when, and why.
+
+📘 API CONTRACT DOCUMENT
+Smart MCQ Exam Platform (MVP)
+
+0. Global Conventions
+Base URL
+
+/api/v1
+Auth
+
+JWT (Authorization: Bearer <token>)
+
+Teacher & Student roles
+
+Response Format
+
+{
+  "success": true,
+  "data": {},
+  "message": ""
+}
+Error Format
+
+{
+  "success": false,
+  "error": "ERROR_CODE",
+  "message": "Human readable message"
+}
+1️⃣ Auth APIs
+POST /auth/login
+Purpose: Login (teacher or student)
+
+Request
+
+{
+  "email": "user@email.com",
+  "password": "password"
+}
+Response
+
+{
+  "token": "jwt_token",
+  "role": "teacher"
+}
+2️⃣ Teacher APIs
+POST /exams
+Create MCQ Exam
+
+Request
+
+{
+  "title": "Midterm Test",
+  "instructions": "No cheating",
+  "duration": 1800,
+  "questions": [
+    {
+      "question": "What is JS?",
+      "options": ["Lang", "DB", "OS", "Browser"],
+      "correctIndex": 0
+    }
+  ]
+}
+Response
+
+{
+  "examId": "exam_123"
+}
+GET /exams
+Get teacher’s exams
+
+GET /exams/:examId/results
+Get results + proctoring flags
+
+Response
+
+{
+  "students": [
+    {
+      "studentId": "stu_1",
+      "score": 18,
+      "riskScore": 72,
+      "flags": ["TAB_SWITCH", "NO_FACE"]
+    }
+  ]
+}
+3️⃣ Student APIs
+GET /exams/:examId
+Fetch exam details (MCQs only)
+
+POST /exams/:examId/start
+Marks exam start
+
+Response
+
+{
+  "attemptId": "attempt_456",
+  "serverTime": 1737541000
+}
+POST /exams/:examId/submit
+Submit answers
+
+Request
+
+{
+  "attemptId": "attempt_456",
+  "answers": [0,2,1,3]
+}
+Response
+
+{
+  "score": 17
+}
+4️⃣ Proctoring APIs (Critical)
+POST /proctoring/event
+Log suspicious activity
+
+Request
+
+{
+  "attemptId": "attempt_456",
+  "type": "TAB_SWITCH",
+  "timestamp": 1737541222,
+  "metadata": {
+    "duration": 4
+  }
+}
+Event Types
+
+TAB_SWITCH
+
+NO_FACE
+
+MULTIPLE_FACES
+
+LOOKING_AWAY
+
+CAMERA_OFF
+
+POST /proctoring/heartbeat
+Student alive + camera active
+
+{
+  "attemptId": "attempt_456",
+  "faceDetected": true
+}
+5️⃣ System APIs
+GET /health
+Simple health check
+
+🧠 PROCTORING LOGIC FLOW
+(This is the “brain” of your system)
+
+1️⃣ When Exam Starts
+Student clicks Start Exam
+
+Frontend:
+
+Requests webcam permission
+
+Enters fullscreen
+
+Backend:
+
+Creates attemptId
+
+Stores start time
+
+2️⃣ Continuous Monitoring Loop (Client-side)
+Runs every 1–2 seconds
+
+Webcam Checks
+Face detected?
+
+Multiple faces?
+
+Camera turned off?
+
+Browser Checks
+Tab visibility change
+
+Window blur
+
+Fullscreen exit
+
+3️⃣ Event Detection → Logging
+Whenever a rule is violated:
+
+Frontend
+
+POST /proctoring/event
+Backend
+
+Stores event
+
+Updates risk score
+
+4️⃣ Risk Scoring Logic (Simple & Explainable)
+Each event adds weight:
+
+Event	Weight
+TAB_SWITCH	+15
+NO_FACE (5s+)	+20
+MULTIPLE_FACES	+30
+CAMERA_OFF	+40
+Risk Score
+
+min(100, sum_of_weights)
+5️⃣ Soft vs Hard Actions
+Soft Warnings (Frontend)
+Show warning banner
+
+Log event
+
+Hard Actions
+Auto-submit exam if:
+
+Camera off > 15s
+
+Multiple faces repeatedly
+
+Too many tab switches
+
+6️⃣ On Exam Submit
+Backend:
+
+Auto-grades MCQs
+
+Computes final risk score
+
+Attaches flags
+
+Saves result
+
+7️⃣ Teacher Result View
+Teacher sees:
+
+Score
+
+Risk score (0–100)
+
+Event timeline
+
+No raw video needed (important for privacy).
+
+8️⃣ Privacy & Ethics (MVP Level)
+❌ No video storage
+
+❌ No face recognition
+
+✅ Only event metadata
+
+✅ Clear rules shown to student
+
+9️⃣ Failure Handling
+Webcam denied → block exam
+
+Network drop → auto-submit after grace period
+
+Page refresh → resume attempt if valid
+
+10️⃣ Why This Architecture Works
+Lightweight
+
+Explainable AI
+
+No heavy ML infra
+
+Easy to demo
+
+Easy to extend later
+
+Where we can go next (pick one)
+1️⃣ Database schema (Mongo models)
+2️⃣ Frontend proctoring code snippets
+3️⃣ Risk visualization UI
+4️⃣ Deployment checklist for demo day
+
+Say the next move and we continue building like a real product team 🚀
+
+You said:
+2
+ChatGPT said:
+Good choice. This is the sharp edge of your product ⚔️
+Below are frontend proctoring code snippets that are:
+
+Browser-realistic
+
+MVP-safe
+
+Easy to integrate into Next.js + React
+
+Designed to talk cleanly with your API contract
+
+No magic, no black boxes.
+
+🧠 Frontend Proctoring Code Snippets
+(Next.js + React, Client-Side)
+
+0️⃣ Where this code lives (important)
+Runs only on Student Exam Screen
+
+Inside a useEffect
+
+Browser APIs + lightweight CV (MediaPipe / face-api.js)
+
+1️⃣ Exam Start Hook (bootstrap proctoring)
+useEffect(() => {
+  enterFullscreen();
+  startHeartbeat();
+  setupTabDetection();
+  setupCameraChecks();
+}, []);
+2️⃣ Fullscreen Enforcement
+function enterFullscreen() {
+  const elem = document.documentElement;
+  if (elem.requestFullscreen) {
+    elem.requestFullscreen();
+  }
+}
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) {
+    logEvent("EXIT_FULLSCREEN");
+  }
+});
+3️⃣ Tab Switch / Window Blur Detection
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    logEvent("TAB_SWITCH");
+    showWarning("Do not switch tabs");
+  }
+});
+
+window.addEventListener("blur", () => {
+  logEvent("WINDOW_BLUR");
+});
+4️⃣ Webcam Setup (Basic)
+async function initCamera(videoRef) {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: false
+  });
+  videoRef.current.srcObject = stream;
+}
+Block exam if permission denied:
+
+catch {
+  alert("Webcam access required");
+  redirectToRules();
+}
+5️⃣ Face Detection Loop (Simplified)
+Using MediaPipe / face-api.js style logic:
+
+setInterval(async () => {
+  const faces = await detectFaces(videoRef.current);
+
+  if (faces.length === 0) {
+    logEvent("NO_FACE");
+  }
+
+  if (faces.length > 1) {
+    logEvent("MULTIPLE_FACES");
+  }
+}, 2000);
+Detection every 2 seconds is enough for MVP.
+
+6️⃣ Camera Off Detection
+setInterval(() => {
+  const tracks = videoRef.current?.srcObject?.getVideoTracks();
+  if (!tracks || !tracks[0]?.enabled) {
+    logEvent("CAMERA_OFF");
+  }
+}, 3000);
+7️⃣ Heartbeat (Student is alive)
+setInterval(() => {
+  fetch("/api/v1/proctoring/heartbeat", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      attemptId,
+      faceDetected: lastFaceDetected
+    })
+  });
+}, 5000);
+8️⃣ Central Event Logger (VERY IMPORTANT)
+All proctoring signals go through one function.
+
+function logEvent(type, metadata = {}) {
+  fetch("/api/v1/proctoring/event", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      attemptId,
+      type,
+      timestamp: Date.now(),
+      metadata
+    })
+  });
+}
+This makes your backend sane.
+
+9️⃣ Soft Warning System (UX)
+function showWarning(text) {
+  setWarning(text);
+  setTimeout(() => setWarning(null), 3000);
+}
+
+🔟 Auto-Submit Logic (Hard Rule)
+if (riskScore > 80 || cameraOffDuration > 15000) {
+  submitExamAutomatically();
+}
+
+
+1️⃣1️⃣ Prevent Common Cheating Tricks
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("paste", e => e.preventDefault());
+
+1️⃣2️⃣ Cleanup on Submit / Unmount
+useEffect(() => {
+  return () => {
+    stopCamera();
+    exitFullscreen();
+    clearAllIntervals();
+  };
+}, []);
+
+1️⃣3️⃣ What NOT to Do (important)
+
+❌ Don’t record video
+
+❌ Don’t run detection every 100ms
+
+❌ Don’t block UI with modals
+
+❌ Don’t silently punish without warning
+
+1️⃣4️⃣ Mental Model (remember this)
+
+Frontend detects
+Backend decides
+Teacher judges
+
+That separation keeps your system fair and explainable.

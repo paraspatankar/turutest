@@ -1,0 +1,355 @@
+Screen List (your core deliverable)
+
+Create a table like this:
+
+Screen	User	Purpose
+Login	Teacher/Student	Auth
+Dashboard	Teacher	Exams overview
+Create Exam	Teacher	Add MCQs
+Exam Rules	Student	Webcam + instructions
+Exam Screen	Student	MCQs + timer
+Result Screen	Teacher	Marks + flags
+
+
+🎨 DESIGN DOC
+Smart MCQ Exam Platform (Inspired by Amplemarket)
+1. Design Reference Summary (What we’re borrowing)
+
+Source inspiration: Amplemarket landing + sections (via Mobbin)
+
+We are not copying content. We are borrowing:
+
+Clean SaaS landing hierarchy
+
+Light → dark section transitions
+
+Strong hero with product preview
+
+Modular feature blocks
+
+Social proof + metrics cards
+
+Minimal, confident CTAs
+
+Think: serious product, not flashy startup.
+
+2. Overall Design Philosophy
+
+Tone
+
+Professional
+
+Trust-focused
+
+Calm and distraction-free
+
+Audience mindset
+
+Teachers want control & clarity
+
+Students want simplicity & fairness
+
+Design principle
+
+“Nothing on screen that doesn’t help the exam.”
+
+3. Page Structure (Landing Page)
+3.1 Header / Navigation
+
+Inspired by: Amplemarket top nav
+
+Elements
+
+Logo (left)
+
+Nav links: Features | How it Works | Security | Login
+
+Primary CTA (right): “Create Exam”
+
+Behavior
+
+Sticky on scroll
+
+Transparent initially → solid on scroll
+
+3.2 Hero Section (Most Important)
+
+Layout
+
+Left: Headline + subtext + CTAs
+
+Right: Product preview image (Exam UI mock)
+
+Headline example
+
+“Secure Online Exams. Built for Focus.”
+
+Subtext
+
+One line explaining MCQ exams + AI monitoring
+
+CTAs
+
+Primary: “Create Exam”
+
+Secondary: “View Demo”
+
+Visual style
+
+White background
+
+Soft gradient accent (purple/blue)
+
+Subtle illustration arrows (like Amplemarket doodles)
+
+3.3 Product Preview Section
+
+Inspired by
+
+Amplemarket dashboard preview stack
+
+Content
+
+Screenshot of:
+
+Exam screen
+
+Webcam preview
+
+Timer + MCQs
+
+Purpose
+
+Immediate trust
+
+“This is real software”
+
+4. Feature Sections (Modular Blocks)
+4.1 Light Section – Core Features
+
+3-column grid
+
+Cards
+
+MCQ Exam Builder
+
+Auto Grading
+
+Exam Timer & Rules
+
+Style
+
+White background
+
+Soft shadow cards
+
+Simple line icons
+
+4.2 Dark Section – AI Proctoring (High Impact)
+
+Inspired by
+
+Amplemarket dark transition section
+
+Background
+
+Near-black / deep navy
+
+Content
+
+Title: “AI-Powered Exam Monitoring”
+
+Feature pills:
+
+Tab switching detection
+
+Multiple face detection
+
+Webcam presence check
+
+Design
+
+Floating UI elements
+
+Highlight tags (rounded pills)
+
+5. “How It Works” Section
+
+Step-based layout (horizontal)
+
+Teacher creates MCQ exam
+
+Student joins with webcam enabled
+
+AI monitors + auto-grades
+
+Teacher sees results & risk score
+
+Visual
+
+Icons + short text
+
+No screenshots here
+
+6. Metrics / Trust Section
+
+Inspired by
+
+Amplemarket stat cards
+
+Cards
+
+“Auto-graded in seconds”
+
+“Suspicious behavior flagged”
+
+“Zero manual checking”
+
+Style
+
+Soft colored cards
+
+Big numbers, small explanation
+
+7. Testimonials / Authority Block
+
+Design
+
+Dark background
+
+2–3 quote cards
+
+Purpose
+
+Credibility
+
+Academic seriousness
+
+8. Final CTA Section
+
+Inspired by
+
+“START YOUR SUPER SALES JOURNEY” block
+
+Background
+
+Bold gradient or solid dark color
+
+Text
+
+“Start conducting secure exams today”
+
+CTA
+
+“Create Your First Exam”
+
+9. Footer
+
+Columns
+
+Product
+
+Security
+
+Resources
+
+Contact
+
+Minimal
+
+No clutter
+
+Legal links small
+
+10. Internal App Design (Post-Login)
+10.1 Teacher Dashboard
+
+Layout
+
+Sidebar (left)
+
+Main content (right)
+
+Sections
+
+Exams list
+
+Create Exam button
+
+Recent results
+
+Style
+
+White background
+
+Calm spacing
+
+No gradients
+
+10.2 Create Exam Screen
+
+MCQ form (question + options)
+
+Add / remove questions
+
+Save as draft
+
+10.3 Student Exam Screen
+
+Rules
+
+Fullscreen
+
+No extra UI
+
+Layout
+
+Top: Timer
+
+Center: Question + options
+
+Right: Webcam preview (small)
+
+Behavior
+
+Disable copy/paste
+
+Detect tab switch
+
+Auto-submit on timeout
+
+11. Color & Typography (High-level)
+
+Colors
+
+Primary: Blue / Indigo
+
+Accent: Soft purple
+
+Dark sections: #0B0F19-ish
+
+Success / warning colors muted
+
+Typography
+
+Sans-serif (Inter / similar)
+
+Large headings
+
+Comfortable reading size for questions
+
+12. Non-Goals (Very Important)
+
+❌ No subjective answers
+
+❌ No mobile-first design (desktop priority)
+
+❌ No face recognition or identity verification
+
+❌ No animations during exam
+
+13. Hand-off Note for Antigravity
+
+Build this like a serious SaaS landing + a distraction-free exam product.
+Visual polish matters, but clarity > aesthetics.
+Name of this project is "TrueTest"

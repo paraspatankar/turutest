@@ -1,0 +1,380 @@
+Screen-by-Screen Wireframe Descriptions
+
+(Textual wireframes Antigravity can convert into UI)
+
+SCREEN 1: Landing Page (Public)
+1. Header / Navbar
+
+Layout
+
+Horizontal bar
+
+Left: Logo
+
+Center: Features | How it Works | Security
+
+Right: Login | Primary CTA button
+
+Behavior
+
+Sticky on scroll
+
+Transparent initially, solid on scroll
+
+2. Hero Section
+
+Layout
+
+2-column grid
+
+Left:
+
+Large headline
+
+One-line description
+
+Two buttons (Primary + Secondary)
+
+Right:
+
+Product preview image (exam UI mock)
+
+Notes
+
+Keep plenty of white space
+
+No animations beyond subtle hover
+
+3. Product Preview Section
+
+Layout
+
+Centered stacked screenshots
+
+Slight overlap for depth
+
+Purpose
+
+Show “this is a real product”
+
+No interaction here
+
+4. Features Section (Light)
+
+Layout
+
+3-column grid
+
+Each card:
+
+Icon
+
+Feature title
+
+Short description
+
+5. AI Proctoring Section (Dark)
+
+Layout
+
+Full-width dark background
+
+Left: Heading + description
+
+Right: Floating feature pills
+
+Feature pills
+
+Tab switch detection
+
+Multiple faces detected
+
+Webcam presence check
+
+6. How It Works
+
+Layout
+
+Horizontal steps (4)
+
+Icon + title + 1 line each
+
+7. Metrics / Trust Section
+
+Layout
+
+Grid of stat cards
+
+Big number + small label
+
+8. Final CTA
+
+Layout
+
+Centered text
+
+One bold CTA button
+
+9. Footer
+
+Layout
+
+3–4 columns
+
+Minimal links
+
+Legal at bottom
+
+SCREEN 2: Login / Auth
+
+Layout
+
+Centered card
+
+Email
+
+Password
+
+Login button
+
+Behavior
+
+Simple validation
+
+No social login
+
+SCREEN 3: Teacher Dashboard
+
+Layout
+
+Left: Sidebar
+
+Right: Main content
+
+Sidebar
+
+Dashboard
+
+Exams
+
+Results
+
+Logout
+
+Main Content
+
+Top: “Create Exam” button
+
+Below: Table of exams
+
+Exam name
+
+Status
+
+Actions (View / Results)
+
+SCREEN 4: Create Exam
+
+Layout
+
+Vertical form
+
+Sections
+
+Exam title
+
+Instructions
+
+MCQ builder:
+
+Question input
+
+4 options
+
+Correct answer selector
+
+Add question button
+
+Save exam button
+
+SCREEN 5: Exam Rules (Student)
+
+Layout
+
+Centered card
+
+Bullet rules
+
+Rules
+
+Webcam required
+
+No tab switching
+
+Exam auto-submits
+
+CTA
+
+“Start Exam”
+
+SCREEN 6: Student Exam Screen (Most Critical)
+
+Layout
+
+Fullscreen
+
+Top bar:
+
+Timer (right)
+
+Main area:
+
+Question text
+
+Options (radio buttons)
+
+Right side:
+
+Small webcam preview box
+
+Behavior
+
+Disable right-click
+
+Detect tab switch
+
+Track face presence
+
+Auto-submit on timeout
+
+SCREEN 7: Submission Confirmation
+
+Layout
+
+Centered success message
+
+“Exam submitted successfully”
+
+SCREEN 8: Results / Proctoring Report (Teacher)
+
+Layout
+
+Exam summary at top
+
+Table of students:
+
+Name
+
+Score
+
+Risk level
+
+Flags
+
+Prompt for Antigravity
+You are building a web-based Smart MCQ Exam Platform UI.
+
+Design goals:
+- Professional SaaS look
+- Calm, distraction-free exam experience
+- Desktop-first
+
+Tech constraints:
+- Next.js App Router
+- TailwindCSS
+- Component-based architecture
+
+Pages to build:
+1. Public landing page (hero, features, CTA)
+2. Auth pages (login only)
+3. Teacher dashboard with sidebar
+4. Create exam form with MCQ builder
+5. Student exam flow (rules → exam → submit)
+6. Results dashboard with risk indicators
+
+Design references:
+- Clean SaaS layouts
+- Light sections mixed with dark highlight sections
+- Minimal animations
+- Strong spacing and typography
+
+Non-goals:
+- No mobile-first UI
+- No subjective answers
+- No complex animations during exams
+
+Focus on:
+- Clear layouts
+- Reusable components
+- Readable exam UI
+
+4️⃣ Mapping to Next.js + Tailwind (Component Blueprint)
+
+app/
+ ├─ page.tsx                // Landing
+ ├─ login/
+ │   └─ page.tsx
+ ├─ dashboard/
+ │   ├─ page.tsx            // Teacher dashboard
+ │   ├─ create-exam/
+ │   │   └─ page.tsx
+ │   └─ results/
+ │       └─ page.tsx
+ ├─ exam/
+ │   ├─ rules/
+ │   │   └─ page.tsx
+ │   └─ [examId]/
+ │       └─ page.tsx
+
+Core Components
+Layout
+
+<Navbar />
+
+<Footer />
+
+<Sidebar />
+
+Landing Components
+
+<Hero />
+
+<ProductPreview />
+
+<FeaturesGrid />
+
+<DarkFeatureSection />
+
+<HowItWorks />
+
+<CTASection />
+
+Dashboard Components
+
+<ExamTable />
+
+<CreateExamForm />
+
+<MCQQuestionBlock />
+
+Exam Components
+
+<ExamTimer />
+
+<QuestionCard />
+
+<OptionsList />
+
+<WebcamPreview />
+
+Tailwind Guidelines
+
+Use max-w-7xl containers
+
+Large padding (py-24, px-6)
+
+Avoid overuse of colors
+
+Dark sections: custom bg classes
+
+Buttons: rounded-lg, solid colors

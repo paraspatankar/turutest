@@ -1,0 +1,290 @@
+📄 Product Requirements Document (PRD)
+Smart MCQ Exam Platform with AI-Assisted Proctoring (MVP)
+1. Product Overview
+Product Name
+
+Smart Exam Proctor (MVP)
+(Name is placeholder, can be changed later)
+
+Objective
+
+Build a browser-based online examination platform that:
+
+Conducts MCQ-only exams
+
+Automatically evaluates responses
+
+Monitors candidate behavior during the exam using webcam and browser activity
+
+Generates a risk score to help teachers identify suspicious attempts
+
+This is an MVP, not a full-scale production system.
+
+2. Target Users
+Primary Users
+
+Teachers / Examiners
+
+Students / Candidates
+
+3. Scope Definition
+✅ In Scope (MVP)
+
+MCQ exam creation
+
+MCQ auto-evaluation
+
+Webcam-based face monitoring
+
+Browser activity monitoring
+
+Risk score generation
+
+Exam result dashboard
+
+❌ Out of Scope
+
+Subjective answers
+
+AI model training
+
+Identity verification (ID cards, OCR)
+
+Screen recording
+
+Mobile app
+
+Payment systems
+
+4. User Roles & Permissions
+Teacher
+
+Create exams
+
+Add MCQ questions
+
+View exam results
+
+View risk reports
+
+Student
+
+Attempt exams
+
+View own results (optional)
+
+5. Functional Requirements
+5.1 Authentication
+
+JWT-based authentication
+
+Roles: teacher, student
+
+5.2 Exam Creation (Teacher)
+
+Create exam with:
+
+Exam title
+
+Duration (minutes)
+
+Start & end time
+
+Add MCQs:
+
+Question text
+
+4 options
+
+Correct option index
+
+5.3 Exam Attempt (Student)
+
+Student must:
+
+Allow webcam access
+
+Stay on exam tab
+
+Exam behavior:
+
+Timer starts on exam begin
+
+Auto-submit on timeout
+
+Manual submit allowed
+
+5.4 MCQ Evaluation
+
+Compare student answers with stored correct answers
+
+Calculate:
+
+Total score
+
+Percentage
+
+6. Proctoring & Monitoring
+6.1 Webcam Monitoring (Frontend)
+
+Using browser-based CV libraries.
+
+Events to Detect:
+
+No face detected
+
+Multiple faces detected
+
+Event Rules:
+
+Face missing for > X seconds → log event
+
+Multiple faces detected → log event
+
+6.2 Browser & Window Monitoring
+Events to Track:
+
+Tab switching
+
+Window blur / focus loss
+
+Minimize browser
+
+Exit fullscreen mode (if enforced)
+
+Each event:
+
+Timestamped
+
+Stored in backend
+
+7. Risk Scoring System
+Risk Events & Weights (Configurable)
+Event Type	Risk Points
+Tab switch	+10
+Window blur	+5
+No face detected	+15
+Multiple faces detected	+25
+Risk Levels
+
+Low: 0–20
+
+Medium: 21–50
+
+High: 51+
+
+8. Data Storage (High-Level)
+Entities
+
+User
+
+Exam
+
+Question
+
+Submission
+
+Proctoring Log
+
+Each log includes:
+
+Event type
+
+Timestamp
+
+Exam ID
+
+Student ID
+
+9. Teacher Dashboard
+
+View list of students
+
+For each student:
+
+Score
+
+Risk level
+
+Event timeline
+
+10. Student Dashboard
+
+View score after exam
+
+No access to risk details
+
+11. Non-Functional Requirements
+
+Works on modern desktop browsers
+
+Webcam processing runs client-side
+
+Backend stores only metadata (no video)
+
+Low latency, real-time logging
+
+Graceful handling if webcam permission denied (exam blocked)
+
+12. Tech Stack (Opinionated)
+Frontend
+
+Next.js (App Router)
+
+TailwindCSS
+
+MediaPipe / face-api.js
+
+Browser APIs (Visibility, Focus, Fullscreen)
+
+Backend
+
+Node.js + Express
+
+MongoDB
+
+JWT Authentication
+
+REST APIs
+
+13. MVP Constraints
+
+No AI model training
+
+Rule-based scoring only
+
+Demo-ready over scalable
+
+Security best-effort (not enterprise-grade)
+
+14. Success Criteria
+
+Teacher can create & conduct MCQ exam
+
+Student can attempt exam with monitoring enabled
+
+Auto-evaluation works correctly
+
+Risk score is generated and visible
+
+Suspicious behavior is logged correctly
+
+15. Future Enhancements (Post-MVP)
+
+Subjective answer evaluation
+
+Screen recording
+
+Identity verification
+
+ML-based behavior analysis
+
+Analytics dashboard
+
+❌ No subjective questions
+
+❌ No mobile app (web only)
+
+❌ No face recognition, only detection
+
+🔚 End of PRD
