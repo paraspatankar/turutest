@@ -16,15 +16,15 @@ A browser-based online examination platform that conducts MCQ-only exams, automa
 ---
 
 ## Phase 2: Landing Page (Public)
-- [ ] **Navbar** - Sticky header with logo, nav links (Features, How it Works, Security), Login, and "Create Exam" CTA
-- [ ] **Hero Section** - 2-column grid with headline, description, CTAs, and product preview image
-- [ ] **Product Preview Section** - Centered stacked screenshots with depth effect
-- [ ] **Features Section (Light)** - 3-column grid with feature cards (MCQ Builder, Auto Grading, Exam Timer)
-- [ ] **AI Proctoring Section (Dark)** - Dark background section with proctoring feature pills
-- [ ] **How It Works** - 4 horizontal steps with icons
-- [ ] **Metrics/Trust Section** - Grid of stat cards
-- [ ] **Final CTA Section** - Centered CTA with gradient/dark background
-- [ ] **Footer** - 4-column layout with minimal links
+- [x] **Navbar** - Sticky header with logo, nav links (Features, How it Works, Security), Login, and "Create Exam" CTA
+- [x] **Hero Section** - 2-column grid with headline, description, CTAs, and product preview image
+- [x] **Product Preview Section** - Centered stacked screenshots with depth effect
+- [x] **Features Section (Light)** - 3-column grid with feature cards (MCQ Builder, Auto Grading, Exam Timer)
+- [x] **AI Proctoring Section (Dark)** - Dark background section with proctoring feature pills
+- [x] **How It Works** - 4 horizontal steps with icons
+- [x] **Metrics/Trust Section** - Grid of stat cards
+- [x] **Final CTA Section** - Centered CTA with gradient/dark background
+- [x] **Footer** - 4-column layout with minimal links
 
 ---
 
