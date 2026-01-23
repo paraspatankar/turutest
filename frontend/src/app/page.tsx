@@ -1,11 +1,9 @@
 import { Navbar, Footer } from "@/components/layout";
 import {
   HeroSection,
-  ProductPreview,
   FeaturesSection,
   ProctoringSection,
-  HowItWorks,
-  MetricsSection,
+  TrustSection,
   FinalCTA,
 } from "@/components/landing";
 
@@ -15,11 +13,9 @@ export default function Home() {
       <Navbar />
       <main className="flex-1">
         <HeroSection />
-        <ProductPreview />
         <FeaturesSection />
         <ProctoringSection />
-        <HowItWorks />
-        <MetricsSection />
+        <TrustSection />
         <FinalCTA />
       </main>
       <Footer />
